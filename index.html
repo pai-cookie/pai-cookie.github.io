@@ -58,7 +58,7 @@ h2 .SP{background:none;color:#20a05a}h2 .SSR{background:none;color:#de7a06}h2 .S
 .part h4{margin:0 0 8px;font-size:18px}
 .big{background:var(--pill);color:var(--pillink);border-radius:18px;padding:16px;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:900}
 .big.none{background:var(--chip);color:var(--wait);font-size:20px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .tile{background:var(--chip);border-radius:16px;padding:10px;text-align:center}
 .tile span{display:block;color:var(--soft);font-size:14px}
 .tile b{font-size:20px}
@@ -89,7 +89,7 @@ footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
 
 <div id="list"></div>
 
-<footer>這是草稿，目前的餅乾和數字只是用來看排版的範例，正式測試後會換成實測結果。</footer>
+<footer>測試中，陸續更新。大天使賽博格的數字來自韓國玩家的測試，其他是在模擬器上錄影逐格量的。</footer>
 </main>
 
 <div id="mask" role="dialog" aria-modal="true" aria-labelledby="dname">
@@ -101,24 +101,34 @@ footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
 // 資料：cd＝技能冷卻（秒），gap＝實測最快多久放一次（秒），act＝技能動作時間（秒）
 // st：ok＝已測好、wait＝還沒測、redo＝要再測
 const ranks=['TSSR','SP','SSR','SR','R','U','C'];
+// part：cd 技能冷卻、haste 測試時技能加速、gap 實測間隔、act 動作時間、res 結論（沒有就用公式算）
 const data=[
  {name:'大天使賽博格餅乾',rank:'TSSR',st:'ok',skill:'',
   parts:[{label:'本體',cd:2,act:1.7167,gap:1.7667}],
   src:'韓國玩家用遊戲內戰鬥紀錄逐格量測（一秒 30 格），最快 53 格放一次。不是本站自己測的。',date:''},
- {name:'範例召喚型餅乾',rank:'SSR',st:'ok',skill:'範例',sample:true,
-  parts:[{label:'本體',cd:8,act:2.1,gap:2.13},{label:'召喚獸',cd:4,act:1.2,gap:1.23}],
-  src:'範例資料，只是用來看「本體＋召喚獸」兩行的排法。',date:''},
- {name:'錫蘭騎士餅乾',rank:'SSR',st:'wait',skill:'戰鬥指揮',parts:[{label:'本體',cd:10}],src:'',date:''},
- {name:'範例待重測餅乾',rank:'SR',st:'redo',skill:'範例',sample:true,parts:[{label:'本體',cd:6}],src:'範例：上次量到的幾次間隔差太多，要再測一次。',date:''}
+ {name:'準備好莓餅乾',rank:'TSSR',st:'redo',skill:'預備，起，莓！',img:'img/haomei.jpg',
+  parts:[
+   {label:'召喚物 PS-2：導彈',cd:5,haste:102,gap:2.49,act:null,res:'動作看不清，上限待確認'},
+   {label:'本體：護盾',cd:9,haste:72,gap:5.2,act:null,res:'看不到本體動作，上限待確認'}],
+  notes:[
+   '需要至少一隻隊友才會召喚機器人 PS-2，所以這隻是帶一隻隊友測的。',
+   '測試時本體技能加速 72；技能說明寫召喚物技能加速再 +30，所以機器人是 102。',
+   '導彈：說明寫每 5 秒一波（12 發）。加速 102 時公式冷卻 2.48 秒，實測平均 2.49 秒，跟冷卻一樣快，代表還沒被動作卡住。',
+   '護盾：說明寫每 9 秒。用本體加速 72 算出 5.23 秒，實測約 5.2 秒，對得上，所以護盾是照本體的加速在跑，沒有吃到 +30。',
+   '機器人體型大、一直被怪打到閃白，加上導彈爆炸遮住，看不清楚發射動作哪一格結束（兩次判讀：約 1.0～1.4 秒、約 2.1 秒，差太多）。本體被機器人擋住，完全看不到動作。所以兩個上限都還不能算，要再測。',
+   '技能說明有一句「技能加速提升無法套用技能增幅」，意思還沒確認。'],
+  date:'2026-12-20'},
+ {name:'錫蘭騎士餅乾',rank:'SSR',st:'wait',skill:'戰鬥指揮',parts:[{label:'本體',cd:10}],date:''}
 ];
 const stTxt={ok:'已測好',wait:'還沒測',redo:'要再測'};
 const order={ok:0,redo:1,wait:2};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fx=(n,d=2)=>Number(n.toFixed(d)).toString();
 const cap=p=>Math.max(0,100*(p.cd/p.gap-1));
+const res=p=>p.res||(p.gap?'加速 '+fx(cap(p))+' 就夠':'');
 const short=c=>{
- if(c.st!=='ok')return null;
- return c.parts.map(p=>(c.parts.length>1?p.label+' ':'')+'加速 '+fx(cap(p))+' 就夠').join('<br>');
+ if(c.st==='wait')return null;
+ return c.parts.map(p=>(c.parts.length>1?esc(p.label)+'：':'')+esc(res(p))).join('<br>');
 };
 const pic=c=>`<div class="pic ${c.rank}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.name[0])}<span class="tag ${c.rank}">${c.rank}</span></div>`;
 
@@ -134,7 +144,7 @@ function draw(){
   const g=hit.filter(x=>x.c.rank===r).sort((a,b)=>order[a.c.st]-order[b.c.st]);
   if(!g.length)return '';
   return `<h2><span class="${r}">${r}</span><small>${g.length} 隻</small></h2><div class="grid">`+
-   g.map(({c,i})=>{const s=short(c);return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div><div class="pill${s?'':' none'}">${s||stTxt[c.st]}</div><div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
+   g.map(({c,i})=>{const s=short(c);return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div><div class="pill${c.st==='ok'?'':' none'}">${s||stTxt[c.st]}</div><div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
  }).join('');
  list.innerHTML=html||'<p class="empty">找不到符合的餅乾。</p>';
 }
@@ -142,19 +152,22 @@ function draw(){
 function open(i){
  const c=data[i];
  const parts=c.parts.map(p=>{
-  const done=c.st==='ok'&&p.gap;
+  const r=c.st==='wait'?'':res(p);
+  const ok=r&&!p.res;
   return `<div class="part">${c.parts.length>1?`<h4>${esc(p.label)}</h4>`:''}
-  <div class="big${done?'':' none'}">${done?'加速 '+fx(cap(p))+' 就夠':stTxt[c.st]}</div>
+  <div class="big${ok?'':' none'}">${r?esc(r):stTxt[c.st]}</div>
   <div class="tiles">
    <div class="tile"><span>技能冷卻（沒加速時）</span><b>${p.cd!=null?fx(p.cd)+' 秒':'—'}</b></div>
-   <div class="tile"><span>放一次技能的動作時間</span><b>${done&&p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
-   <div class="tile"><span>最快多久放一次</span><b>${done?fx(p.gap)+' 秒':'—'}</b></div>  </div></div>`;
+   <div class="tile"><span>測試時技能加速</span><b>${p.haste!=null?fx(p.haste):'—'}</b></div>
+   <div class="tile"><span>實測多久放一次</span><b>${p.gap?fx(p.gap)+' 秒':'—'}</b></div>
+   <div class="tile"><span>放一次技能的動作時間</span><b>${p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
+  </div></div>`;
  }).join('');
  box.innerHTML=`${pic(c)}<h3 id="dname">${esc(c.name)}</h3>
  <div class="chips"><span class="chip ${c.rank}">${c.rank}</span><span class="chip st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</span></div>
  ${c.skill?`<p class="small">技能：${esc(c.skill)}</p>`:''}
  ${parts}
- <div class="note"><h4>資料來源與備註</h4>${c.src?`<p>${esc(c.src)}</p>`:'<p>還沒有資料。</p>'}${c.date?`<p>測試日期：${esc(c.date)}</p>`:''}</div>
+ <div class="note"><h4>資料來源與備註</h4>${c.src?`<p>${esc(c.src)}</p>`:''}${(c.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}${!c.src&&!c.notes?'<p>還沒有資料。</p>':''}${c.date?`<p>測試日期：${esc(c.date)}</p>`:''}</div>
  <button id="close" type="button">關閉</button>`;
  mask.classList.add('on');
  document.getElementById('close').focus();
