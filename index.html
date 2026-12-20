@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>餅乾技能加速上限</title>
+<meta name="claude:search" content="薑餅人大戰放置的餅乾技能加速上限表：依階級分類的餅乾卡片，每張寫著技能加速堆到多少就夠。點卡片看詳細數字，包括技能冷卻、放一次技能的動作時間、最快多久放一次，有召喚獸的餅乾分本體和召喚獸兩行。淡薄荷綠底、白色圓角卡片、黃色結論標籤，類似遊戲圖鑑。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#dcefed;--card:#f5fbfa;--line:#b9dcd6;--ink:#173f3b;--soft:#5d7f7a;--pill:#fff1c9;--pillink:#b07a00;--ok:#1d8a4a;--wait:#7f9c97;--redo:#c4471c;--chip:#e3f1ef;--btn:#0f6b60}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f2624;--card:#173532;--line:#2c5a55;--ink:#e4f4f1;--soft:#9fc4be;--pill:#4a3d12;--pillink:#ffd768;--ok:#6fdc9b;--wait:#86aaa4;--redo:#ff9b73;--chip:#20423e;--btn:#2fa391}}
+:root[data-theme=dark]{--bg:#0f2624;--card:#173532;--line:#2c5a55;--ink:#e4f4f1;--soft:#9fc4be;--pill:#4a3d12;--pillink:#ffd768;--ok:#6fdc9b;--wait:#86aaa4;--redo:#ff9b73;--chip:#20423e;--btn:#2fa391}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:24px max(16px,4vw) 64px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:8px 0 18px;font-weight:900}
+.intro{background:var(--card);border-radius:24px;padding:22px 24px;margin-bottom:18px}
+.intro p{margin:0 0 12px}.intro p:last-child{margin:0}
+.intro b{font-weight:900}.gold{color:var(--pillink);font-weight:900}
+.formula{background:var(--chip);border-radius:16px;padding:14px 18px;margin:14px 0;font-weight:500}
+.formula div{margin:2px 0}
+.count{font-size:17px}.count .ok{color:var(--ok)}.count .redo{color:var(--redo)}
+.small{color:var(--soft);font-size:14px}
+#q{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 10px}
+#q:focus{outline:3px solid var(--btn);outline-offset:2px}
+h2{font-size:28px;margin:30px 0 12px;font-weight:900;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:18px;color:var(--soft);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+.cookie{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.cookie:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.cookie:hover{border-color:var(--btn)}
+.pic{position:relative;width:100%;aspect-ratio:1;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:clamp(30px,7vw,48px);font-weight:900;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:6px;top:6px;padding:1px 10px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;line-height:1.6}
+.name{font-weight:700;font-size:16px;line-height:1.35;min-height:2.7em;display:flex;align-items:center}
+.pill{width:100%;background:var(--pill);color:var(--pillink);border-radius:12px;padding:6px 6px;font-weight:700;font-size:15px;line-height:1.35}
+.pill.none{background:var(--chip);color:var(--wait)}
+.st{font-weight:700;font-size:14px}
+.st.ok{color:var(--ok)}.st.wait{color:var(--wait)}.st.redo{color:var(--redo)}
+.TSSR{background:linear-gradient(120deg,#b04ff0,#ec4f9c 55%,#4f8df0)}
+.SP{background:#20a05a}.SSR{background:#de7a06}.SR{background:#8a5cf0}.R{background:#2f80d8}.U{background:#c0436b}.C{background:#7d8e8b}
+h2 .TSSR{background:linear-gradient(120deg,#b04ff0,#ec4f9c 55%,#4f8df0);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2 .SP{background:none;color:#20a05a}h2 .SSR{background:none;color:#de7a06}h2 .SR{background:none;color:#8a5cf0}h2 .R{background:none;color:#2f80d8}h2 .U{background:none;color:#c0436b}h2 .C{background:none;color:#7d8e8b}
+.empty{color:var(--soft);padding:20px;text-align:center;background:var(--card);border-radius:18px}
+/* 詳細視窗 */
+#mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;z-index:9}
+#mask.on{display:flex}
+#box{background:var(--card);border-radius:26px;width:min(560px,100%);padding:24px 20px 20px;text-align:center;position:relative}
+#box .pic{width:min(200px,60%);margin:0 auto;border:4px solid var(--line);border-radius:26px}
+#box h3{font-size:28px;margin:14px 0 6px;font-weight:900}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{padding:2px 14px;border-radius:999px;font-weight:700;color:#fff}
+.chip.st{background:var(--chip)}
+.part{margin-top:18px;text-align:left}
+.part h4{margin:0 0 8px;font-size:18px}
+.big{background:var(--pill);color:var(--pillink);border-radius:18px;padding:16px;text-align:center;font-size:clamp(22px,5vw,30px);font-weight:900}
+.big.none{background:var(--chip);color:var(--wait);font-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{background:var(--chip);border-radius:16px;padding:10px;text-align:center}
+.tile span{display:block;color:var(--soft);font-size:14px}
+.tile b{font-size:20px}
+.note{background:var(--chip);border-radius:16px;padding:14px 16px;margin-top:18px;text-align:left;font-size:15px}
+.note h4{margin:0 0 6px}.note p{margin:4px 0}
+#close{margin-top:18px;width:100%;min-height:50px;border:0;border-radius:16px;background:var(--btn);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+#close:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>技能加速，堆到多少就夠了？</h1>
+
+<section class="intro">
+<p>餅乾放完技能後，要等<b>技能動作播完</b>，才能放下一次技能。這段動作時間是固定的，<b>技能加速沒辦法讓它變快</b>。</p>
+<p>所以技能加速堆太高，冷卻雖然更短了，餅乾還是在等動作播完，多出來的加速就浪費了。這一頁記錄每隻餅乾的<span class="gold">「加速堆到這裡就夠」</span>，多出來的可以換成攻擊、暴擊等其他屬性。</p>
+<div class="formula">
+<div>實際冷卻 ＝ 技能冷卻 × 100 ÷（100 ＋ 技能加速）</div>
+<div>加速上限 ＝ 100 ×（技能冷卻 ÷ 最快多久放一次 − 1）</div>
+</div>
+<p class="count" id="count"></p>
+<p class="small">餅乾依階級由高到低排：TSSR → SP → SSR → SR → R → U → C。同一階級裡，已測好的排前面。點卡片看詳細數字。有召喚獸的餅乾，召喚獸會繼承本體的技能加速，所以分「本體」和「召喚獸」各算一次。</p>
+</section>
+
+<label class="small" for="q">搜尋</label>
+<input id="q" type="search" placeholder="輸入餅乾名字或階級…" autocomplete="off">
+
+<div id="list"></div>
+
+<footer>這是草稿，目前的餅乾和數字只是用來看排版的範例，正式測試後會換成實測結果。</footer>
+</main>
+
+<div id="mask" role="dialog" aria-modal="true" aria-labelledby="dname">
+<div id="box"></div>
+</div>
+
+<script>
+{
+// 資料：cd＝技能冷卻（秒），gap＝實測最快多久放一次（秒），act＝技能動作時間（秒）
+// st：ok＝已測好、wait＝還沒測、redo＝要再測
+const ranks=['TSSR','SP','SSR','SR','R','U','C'];
+const data=[
+ {name:'大天使賽博格餅乾',rank:'TSSR',st:'ok',skill:'',
+  parts:[{label:'本體',cd:2,act:1.7167,gap:1.7667}],
+  src:'韓國玩家用遊戲內戰鬥紀錄逐格量測（一秒 30 格），最快 53 格放一次。不是本站自己測的。',date:''},
+ {name:'範例召喚型餅乾',rank:'SSR',st:'ok',skill:'範例',sample:true,
+  parts:[{label:'本體',cd:8,act:2.1,gap:2.13},{label:'召喚獸',cd:4,act:1.2,gap:1.23}],
+  src:'範例資料，只是用來看「本體＋召喚獸」兩行的排法。',date:''},
+ {name:'錫蘭騎士餅乾',rank:'SSR',st:'wait',skill:'戰鬥指揮',parts:[{label:'本體',cd:10}],src:'',date:''},
+ {name:'範例待重測餅乾',rank:'SR',st:'redo',skill:'範例',sample:true,parts:[{label:'本體',cd:6}],src:'範例：上次量到的幾次間隔差太多，要再測一次。',date:''}
+];
+const stTxt={ok:'已測好',wait:'還沒測',redo:'要再測'};
+const order={ok:0,redo:1,wait:2};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx=(n,d=2)=>Number(n.toFixed(d)).toString();
+const cap=p=>Math.max(0,100*(p.cd/p.gap-1));
+const short=c=>{
+ if(c.st!=='ok')return null;
+ return c.parts.map(p=>(c.parts.length>1?p.label+' ':'')+'加速 '+fx(cap(p))+' 就夠').join('<br>');
+};
+const pic=c=>`<div class="pic ${c.rank}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.name[0])}<span class="tag ${c.rank}">${c.rank}</span></div>`;
+
+const list=document.getElementById('list'),q=document.getElementById('q'),mask=document.getElementById('mask'),box=document.getElementById('box');
+
+const n={ok:0,wait:0,redo:0};data.forEach(c=>n[c.st]++);
+document.getElementById('count').innerHTML=`目前收錄 <b>${data.length}</b> 隻：<span class="ok"><b>已測好 ${n.ok} 隻</b></span>、<span class="redo"><b>要再測 ${n.redo} 隻</b></span>、<b>還沒測 ${n.wait} 隻</b>。只有測好的才會顯示數字。`;
+
+function draw(){
+ const k=q.value.trim().toLowerCase();
+ const hit=data.map((c,i)=>({c,i})).filter(({c})=>!k||(c.name+c.rank+c.skill).toLowerCase().includes(k));
+ const html=ranks.map(r=>{
+  const g=hit.filter(x=>x.c.rank===r).sort((a,b)=>order[a.c.st]-order[b.c.st]);
+  if(!g.length)return '';
+  return `<h2><span class="${r}">${r}</span><small>${g.length} 隻</small></h2><div class="grid">`+
+   g.map(({c,i})=>{const s=short(c);return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div><div class="pill${s?'':' none'}">${s||stTxt[c.st]}</div><div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
+ }).join('');
+ list.innerHTML=html||'<p class="empty">找不到符合的餅乾。</p>';
+}
+
+function open(i){
+ const c=data[i];
+ const parts=c.parts.map(p=>{
+  const done=c.st==='ok'&&p.gap;
+  return `<div class="part">${c.parts.length>1?`<h4>${esc(p.label)}</h4>`:''}
+  <div class="big${done?'':' none'}">${done?'加速 '+fx(cap(p))+' 就夠':stTxt[c.st]}</div>
+  <div class="tiles">
+   <div class="tile"><span>技能冷卻（沒加速時）</span><b>${p.cd!=null?fx(p.cd)+' 秒':'—'}</b></div>
+   <div class="tile"><span>放一次技能的動作時間</span><b>${done&&p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
+   <div class="tile"><span>最快多久放一次</span><b>${done?fx(p.gap)+' 秒':'—'}</b></div>  </div></div>`;
+ }).join('');
+ box.innerHTML=`${pic(c)}<h3 id="dname">${esc(c.name)}</h3>
+ <div class="chips"><span class="chip ${c.rank}">${c.rank}</span><span class="chip st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</span></div>
+ ${c.skill?`<p class="small">技能：${esc(c.skill)}</p>`:''}
+ ${parts}
+ <div class="note"><h4>資料來源與備註</h4>${c.src?`<p>${esc(c.src)}</p>`:'<p>還沒有資料。</p>'}${c.date?`<p>測試日期：${esc(c.date)}</p>`:''}</div>
+ <button id="close" type="button">關閉</button>`;
+ mask.classList.add('on');
+ document.getElementById('close').focus();
+}
+function shut(){mask.classList.remove('on')}
+
+list.addEventListener('click',e=>{const b=e.target.closest('.cookie');if(b)open(+b.dataset.i)});
+box.addEventListener('click',e=>{if(e.target.id==='close')shut()});
+mask.addEventListener('click',e=>{if(e.target===mask)shut()});
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+q.addEventListener('input',draw);
+addEventListener('claude:export',e=>e.detail.setRows('#list',data.map(c=>({餅乾:c.name,階級:c.rank,狀態:stTxt[c.st],結果:c.st==='ok'?c.parts.map(p=>p.label+' 加速 '+fx(cap(p))+' 就夠').join('；'):''}))));
+draw();
+}
+</script>
+</body>
+</html>
