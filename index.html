@@ -69,29 +69,31 @@ h2 .SP{background:none;color:#20a05a}h2 .SSR{background:none;color:#de7a06}h2 .S
 .top{display:flex;justify-content:flex-end;margin:-8px -4px 6px}
 .x{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:var(--btn);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
+.caution{background:#fff4d6;color:#5a4300;border:2px solid #f0c24b;border-radius:16px;padding:12px 16px;margin:10px 0 16px;font-size:15px;line-height:1.7}
+.caution b{font-size:17px}
 </style>
 </head>
 <body>
 <main>
-<h1>技能加速，堆到多少就夠了？</h1>
+<h1>技能動作時間 × 技能加速上限</h1>
+
+<div class="caution"><b>⚠ 數據僅供參考</b><br>以下的技能動作時間，是把遊戲錄影照「每秒 30 格」（遊戲戰鬥本身也是每秒 30 格計算）一格一格播放，由人用肉眼看技能動作從開始到結束共幾格，再換算成秒數。因為是人工判斷，可能有 1～2 格（約 0.03～0.07 秒）的誤差，並非官方數據，請當作參考。</div>
 
 <section class="intro">
 <p>餅乾放完技能後，要等<b>技能動作播完</b>，才能放下一次技能。這段動作時間是固定的，<b>技能加速沒辦法讓它變快</b>。</p>
-<p>所以技能加速堆太高，冷卻雖然更短了，餅乾還是在等動作播完，多出來的加速就浪費了。這一頁記錄每隻餅乾的<span class="gold">「加速堆到這裡就夠」</span>，多出來的可以換成攻擊、暴擊等其他屬性。</p>
+<p>所以技能加速堆太高，冷卻雖然更短了，餅乾還是在等動作播完，多出來的加速就浪費了。</p>
 <div class="formula">
 <div>實際冷卻 ＝ 技能冷卻 × 100 ÷（100 ＋ 技能加速）</div>
 <div>加速上限 ＝ 100 ×（技能冷卻 ÷ 最快多久放一次 − 1）</div>
 </div>
 <p class="count" id="count"></p>
-<p class="small">餅乾依階級由高到低排：TSSR → SP → SSR → SR → R → U → C。同一階級裡，已測好的排前面。點卡片看詳細數字。有召喚獸的餅乾，召喚獸會繼承本體的技能加速，所以分「本體」和「召喚獸」各算一次。</p>
+<p class="small">點卡片看詳細數字。</p>
 </section>
 
 <label class="small" for="q">搜尋</label>
 <input id="q" type="search" placeholder="輸入餅乾名字或階級…" autocomplete="off">
 
 <div id="list"></div>
-
-<footer>測試中，陸續更新。大天使賽博格的數字來自韓國玩家的測試，其他是在模擬器上錄影逐格量的。</footer>
 </main>
 
 <div id="mask" role="dialog" aria-modal="true" aria-labelledby="dname">
@@ -204,7 +206,7 @@ const pic=c=>`<div class="pic ${c.rank}">${c.img?`<img src="${esc(c.img)}" alt="
 const list=document.getElementById('list'),q=document.getElementById('q'),mask=document.getElementById('mask'),box=document.getElementById('box');
 
 const n={ok:0,wait:0,redo:0};data.forEach(c=>n[c.st]++);
-document.getElementById('count').innerHTML=`目前收錄 <b>${data.length}</b> 隻：<span class="ok"><b>已測好 ${n.ok} 隻</b></span>、<span class="redo"><b>要再測 ${n.redo} 隻</b></span>、<b>還沒測 ${n.wait} 隻</b>。只有測好的才會顯示數字。`;
+document.getElementById('count').innerHTML=`目前收錄 <b>${data.length}</b> 隻：<span class="ok"><b>已測好 ${n.ok} 隻</b></span>、<span class="redo"><b>要再測 ${n.redo} 隻</b></span>、<b>還沒測 ${n.wait} 隻</b>。`;
 
 function draw(){
  const k=q.value.trim().toLowerCase();
