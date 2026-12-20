@@ -233,7 +233,7 @@ function open(i){
    <div class="tile"><span>技能冷卻（沒加速時）</span><b>${p.cd!=null?fx(p.cd)+' 秒':'—'}</b></div>
    <div class="tile"><span>測試時技能加速</span><b>${p.haste!=null?fx(p.haste):'—'}</b></div>
    <div class="tile"><span>測試時多久放一次（算的）</span><b>${every(p)!=null?fx(every(p))+' 秒':'—'}</b></div>
-   <div class="tile"><span>放一次技能的動作時間</span><b>${p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
+   <div class="tile"><span>放一次技能的動作時間</span><b>${p.act!=null?fx(p.act,3)+' 秒':'—'}</b></div>
   </div></div>`;
  }).join('');
  box.innerHTML=`<div class="top"><button id="close1" class="x" type="button" data-close>關閉</button></div>${pic(c)}<h3 id="dname">${esc(c.name)}</h3>
