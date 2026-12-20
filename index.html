@@ -109,11 +109,11 @@ const ranks=['TSSR','SP','SSR','SR','R','U','C'];
 // part：cd 技能冷卻、haste 測試時技能加速、gap 實測間隔、act 動作時間、res 結論（沒有就用公式算）
 const data=[
  {name:'大天使賽博格餅乾',rank:'TSSR',st:'ok',skill:'上天的召喚',img:'img/cyborg.jpg',
-  parts:[{label:'本體',cd:2,haste:43,gap:1.768}],
+  parts:[{label:'本體',cd:2,haste:43,gap:1.768,act:1.767}],
   notes:[
    '技能說明：發動週期 2 秒，向四周發射會追蹤敵人的機器羽毛。',
    '測試時技能加速 43，照公式冷卻應該是 2×100÷143＝1.40 秒，但實際上平均每 1.768 秒才放一次，代表已經被技能動作卡住，加速有浪費。',
-   '算法：冷卻 2 秒要縮到 1.768 秒，加速只要 100×(2÷1.768−1)≈13.1。超過的加速都沒有用，可以換成其他屬性。',
+   '算法：冷卻 2 秒要縮到動作時間 1.767 秒，加速只要 100×(2÷1.767−1)≈13.2。超過的加速都沒有用，可以換成其他屬性。',
    '跟韓國玩家用遊戲內戰鬥紀錄測的結果對照：他們量到最快 1.7667 秒放一次、加速約 13.21 以上就沒用；我們錄影量到 1.768 秒、約 13.1，幾乎一樣。',
    '判定方式：戰鬥重開後錄影 30 秒，放技能時身上會先爆出亮光，用電腦逐格量這一塊的亮度，找出每次亮光出現的那一格。30 秒內放了 17 次，取平均間隔；有兩次被小怪擋住造成誤判，已排除。',
    '12-21 再用人眼逐格看錄影標技能動作：兩次分別 1.800、1.733 秒，平均 1.767 秒（53 格），跟韓國資料的 53 格完全一樣。'],
@@ -196,8 +196,9 @@ const stTxt={ok:'已測好',wait:'還沒測',redo:'要再測'};
 const order={ok:0,redo:1,wait:2};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fx=(n,d=2)=>Number(n.toFixed(d)).toString();
-const cap=p=>Math.max(0,100*(p.cd/p.gap-1));
-const res=p=>p.res||(p.gap?'加速 '+fx(cap(p))+' 就夠':'');
+const cap=p=>Math.max(0,100*(p.cd/(p.act!=null?p.act:p.gap)-1));
+const res=p=>p.res||((p.act!=null||p.gap)?'加速 '+fx(cap(p),1)+' 就夠':'');
+const every=p=>(p.cd!=null&&p.haste!=null)?Math.max(p.cd*100/(100+p.haste),p.act||0):null;
 const short=c=>{
  if(c.st==='wait')return null;
  return c.parts.map(p=>(c.parts.length>1?esc(p.label)+'：':'')+esc(res(p))).join('<br>');
@@ -231,7 +232,7 @@ function open(i){
   <div class="tiles">
    <div class="tile"><span>技能冷卻（沒加速時）</span><b>${p.cd!=null?fx(p.cd)+' 秒':'—'}</b></div>
    <div class="tile"><span>測試時技能加速</span><b>${p.haste!=null?fx(p.haste):'—'}</b></div>
-   <div class="tile"><span>實測多久放一次</span><b>${p.gap?fx(p.gap)+' 秒':'—'}</b></div>
+   <div class="tile"><span>測試時多久放一次（算的）</span><b>${every(p)!=null?fx(every(p))+' 秒':'—'}</b></div>
    <div class="tile"><span>放一次技能的動作時間</span><b>${p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
   </div></div>`;
  }).join('');
