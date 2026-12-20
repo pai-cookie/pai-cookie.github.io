@@ -65,7 +65,9 @@ h2 .SP{background:none;color:#20a05a}h2 .SSR{background:none;color:#de7a06}h2 .S
 .note{background:var(--chip);border-radius:16px;padding:14px 16px;margin-top:18px;text-align:left;font-size:15px}
 .note h4{margin:0 0 6px}.note p{margin:4px 0}
 #close{margin-top:18px;width:100%;min-height:50px;border:0;border-radius:16px;background:var(--btn);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
-#close:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#close:focus-visible,.x:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:flex-end;margin:-8px -4px 6px}
+.x{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:var(--btn);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
 footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
 </style>
 </head>
@@ -113,7 +115,7 @@ const data=[
    '這隻要看的是召喚出來的機器人 PS-2。機器人的技能加速＝本體技能加速＋30（技能說明寫的），所以機器人要 400，本體堆到約 370 就夠。',
    '機器人發射導彈的動作：從背上導彈架升起，到收回、變回待機，三波都是 1.00 秒（誤差約 ±0.07 秒，所以本體上限大約在 340～405 之間）。',
    '算法：機器人導彈冷卻 5 秒，要縮到 1.00 秒，加速要 100×(5÷1−1)＝400。',
-   '測試當下本體加速 72、機器人 102，導彈約每 2.49 秒一波，跟公式冷卻 2.48 秒一樣，代表現在還沒浪費。',
+   '測試時本體加速 72（機器人 102），機器人大約每 2.5 秒放一波導彈：其中 1 秒在發射，約 1.5 秒停下來等冷卻。還有在等冷卻，代表加速還沒到上限，往上堆都還有用。',
    '要有一隻隊友才會召喚機器人，所以是帶一隻隊友測的。本體被機器人擋住，看不到本體動作，沒有量。',
    '判定方式：戰鬥重開、怪物少的時候錄影，每 1/15 秒一格逐格看；我和 GPT 各自判斷，結果一致。'],
   date:'2026-12-20'},
@@ -162,19 +164,20 @@ function open(i){
    <div class="tile"><span>放一次技能的動作時間</span><b>${p.act!=null?fx(p.act)+' 秒':'—'}</b></div>
   </div></div>`;
  }).join('');
- box.innerHTML=`${pic(c)}<h3 id="dname">${esc(c.name)}</h3>
+ box.innerHTML=`<div class="top"><button id="close1" class="x" type="button" data-close>關閉</button></div>${pic(c)}<h3 id="dname">${esc(c.name)}</h3>
  <div class="chips"><span class="chip ${c.rank}">${c.rank}</span><span class="chip st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</span></div>
  ${c.skill?`<p class="small">技能：${esc(c.skill)}</p>`:''}
  ${parts}
  <div class="note"><h4>資料來源與備註</h4>${c.src?`<p>${esc(c.src)}</p>`:''}${(c.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}${!c.src&&!c.notes?'<p>還沒有資料。</p>':''}${c.date?`<p>測試日期：${esc(c.date)}</p>`:''}</div>
- <button id="close" type="button">關閉</button>`;
+ <button id="close" type="button" data-close>關閉</button>`;
  mask.classList.add('on');
- document.getElementById('close').focus();
+ mask.scrollTop=0;
+ document.getElementById('close1').focus({preventScroll:true});
 }
 function shut(){mask.classList.remove('on')}
 
 list.addEventListener('click',e=>{const b=e.target.closest('.cookie');if(b)open(+b.dataset.i)});
-box.addEventListener('click',e=>{if(e.target.id==='close')shut()});
+box.addEventListener('click',e=>{if(e.target.closest('[data-close]'))shut()});
 mask.addEventListener('click',e=>{if(e.target===mask)shut()});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 q.addEventListener('input',draw);
