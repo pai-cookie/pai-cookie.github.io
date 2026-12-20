@@ -71,6 +71,7 @@ h2 .SP{background:none;color:#20a05a}h2 .SSR{background:none;color:#de7a06}h2 .S
 footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
 .caution{background:#fff4d6;color:#5a4300;border:2px solid #f0c24b;border-radius:16px;padding:12px 16px;margin:10px 0 16px;font-size:15px;line-height:1.7}
 .caution b{font-size:17px}
+.warnbox{background:#fff4d6;color:#5a4300;border:2px solid #f0c24b;border-radius:16px;padding:10px 14px;margin-top:18px;text-align:left;font-size:15px;font-weight:700}
 </style>
 </head>
 <body>
@@ -130,15 +131,15 @@ const data=[
    '12-20 舊的量法（AI 判讀）得到 1.40 秒，12-21 改用人逐格標示，以人標的為準。',
    '要有一隻隊友才會召喚機器人，所以是帶一隻隊友測的。本體被機器人擋住，看不到本體動作，沒有量。'],
   date:'2026-12-20'},
- {name:'烤箱浪子餅乾',rank:'TSSR',st:'redo',skill:'勇敢劍擊',img:'img/oven.jpg',
-  parts:[{label:'本體',cd:6.75,haste:43,gap:5.18,act:2.6,res:'還不能確定，見備註'}],
+ {name:'烤箱浪子餅乾',rank:'TSSR',st:'ok',skill:'勇敢劍擊',img:'img/oven.jpg',
+  parts:[{label:'本體',cd:6.75,haste:43,gap:null,act:2.644}],
+  warn:'連鎖次數越多，技能動作越長，加速上限也會跟著變低（本頁以連鎖 3 次測量）。',
   notes:[
    '技能說明：發動週期 6.75 秒。先發射燃燒的劍氣，再向敵人衝鋒 3 次（連鎖），最後引爆地面。近戰。',
-   '測試時技能加速 43，照公式冷卻應該是 6.75×100÷143＝4.72 秒。實測 35 秒內放了 7 次，間隔很穩定，平均 5.18 秒，比公式慢 0.46 秒。',
-   '技能動作（劍氣 → 衝鋒 3 次 → 爆炸後停下）大約 2.6 秒，比 5.18 秒短很多，所以慢下來的原因不是動作卡住，目前還不知道是什麼。',
-   '如果是「每次固定多等 0.46 秒」，上限會很高（約 190 以上）；如果是「最快就是 5.18 秒」，上限只有約 30。兩種差很多，需要換不同技能加速再測一次才能確定。',
-   '先記錄，等討論後重測。'],
-  date:'2026-12-20'},
+   '技能動作由人逐格看錄影標了 3 次：2.667、2.633、2.633 秒，平均 2.644 秒。',
+   '算法：6.75 ÷ 2.644 ＝ 2.55，加速到 (2.55－1)×100 ≈ 155 才會被動作卡住。',
+   '測試時技能加速 43，冷卻 6.75×100÷143＝4.72 秒，還沒碰到上限。'],
+  date:'2026-12-21'},
  {name:'風箭手餅乾',rank:'TSSR',st:'ok',skill:'暴風之箭',img:'img/wind.jpg',
   parts:[
    {label:'本體',cd:2.5,haste:43,gap:null,act:0.611,res:'加速 309 就夠'}],
@@ -240,6 +241,7 @@ function open(i){
  <div class="chips"><span class="chip ${c.rank}">${c.rank}</span><span class="chip st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</span></div>
  ${c.skill?`<p class="small">技能：${esc(c.skill)}</p>`:''}
  ${parts}
+ ${c.warn?`<div class="warnbox">⚠ ${esc(c.warn)}</div>`:''}
  <div class="note"><h4>資料來源與備註</h4>${c.src?`<p>${esc(c.src)}</p>`:''}${(c.notes||[]).map(t=>`<p>${esc(t)}</p>`).join('')}${!c.src&&!c.notes?'<p>還沒有資料。</p>':''}${c.date?`<p>測試日期：${esc(c.date)}</p>`:''}</div>
  <button id="close" type="button" data-close>關閉</button>`;
  mask.classList.add('on');
