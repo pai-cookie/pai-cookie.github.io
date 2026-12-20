@@ -38,6 +38,9 @@ h2 small{font-size:18px;color:var(--soft);font-weight:500}
 .name{font-weight:700;font-size:16px;line-height:1.35;min-height:2.7em;display:flex;align-items:center}
 .pill{width:100%;background:var(--pill);color:var(--pillink);border-radius:12px;padding:6px 6px;font-weight:700;font-size:15px;line-height:1.35}
 .pill.none{background:var(--chip);color:var(--wait)}
+.pills{width:100%;display:flex;flex-direction:column;gap:4px}
+.pill.multi{font-size:13px;padding:4px 4px;line-height:1.3}
+.pill.multi small{display:block;font-size:12px;opacity:.8}
 .st{font-weight:700;font-size:14px}
 .st.ok{color:var(--ok)}.st.wait{color:var(--wait)}.st.redo{color:var(--redo)}
 .TSSR{background:linear-gradient(120deg,#b04ff0,#ec4f9c 55%,#4f8df0)}
@@ -166,15 +169,16 @@ const data=[
    '算法：5.5 ÷ 4.011 ＝ 1.37，加速到 (1.37－1)×100 ≈ 37 就會被動作卡住，再往上堆沒有用。',
    '測試時技能加速 43，公式冷卻 5.5×100÷143＝3.85 秒，比動作時間還短，所以已經超過上限，多出來的加速浪費了。'],
   date:'2026-12-21'},
- {name:'月光餘波盪漾海妖精餅乾',rank:'TSSR',st:'redo',skill:'滿溢的思念',img:'img/sea.jpg',
-  parts:[{label:'本體（召喚水滴）',cd:4,haste:68,gap:2.40,act:null,res:'大約 400 以上才會浪費（待確認）'},
-   {label:'水滴（自己攻擊）',cd:3.75,haste:68,gap:null,act:null,res:'還量不到'}],
+ {name:'海妖精餅乾',rank:'TSSR',st:'ok',skill:'滿溢的思念',img:'img/sea.jpg',
+  parts:[{label:'本體（召喚水滴）',tag:'本體',cd:4,haste:68,gap:null,act:1.033,res:'加速 287 就夠'},
+   {label:'召喚物 水滴（自己攻擊）',tag:'水滴',cd:3.75,haste:68,gap:null,act:0.467,res:'加速 703 就夠'}],
   notes:[
-   '技能說明：每 4 秒召喚一顆繞在身旁的水滴（維持 12 秒），水滴每 3.75 秒自己攻擊一次。遠程。水滴會繼承她的增益效果和能力值。',
-   '測試時技能加速 68，公式冷卻 4×100÷168＝2.38 秒。實測約每 2.40 秒召喚一次，跟公式一樣，代表加速 68 還沒被動作卡住。',
-   '召喚動作是「整個人升起 → 懸浮 → 落下」，看得清楚的一次約 0.72 秒，其他幾次被小怪擋住。用 0.7～0.8 秒算，加速大約要到 400 以上才會浪費，還要在空地重拍確認。',
-   '水滴自己攻擊的時間點在怪堆裡分不出來，還沒量到。'],
-  date:'2026-12-20'},
+   '全名：月光餘波盪漾海妖精餅乾。',
+   '技能說明：每 4 秒召喚一顆繞在身旁的水滴（維持 12 秒），水滴每 3.75 秒自己攻擊一次。遠程。水滴會繼承她的技能加速、增益效果和能力值。',
+   '本體召喚動作由人逐格看錄影標了 3 次：1.067、1.000、1.033 秒，平均 1.033 秒。算法：4 ÷ 1.033 ＝ 3.87，加速到 (3.87－1)×100 ≈ 287 才會卡住。',
+   '水滴攻擊動作標了 2 次，都是 0.467 秒。算法：3.75 ÷ 0.467 ＝ 8.03，加速到 (8.03－1)×100 ≈ 703 才會卡住。',
+   '測試時技能加速 68（水滴也是 68），本體冷卻 2.38 秒、水滴 2.23 秒，都還沒碰到上限。'],
+  date:'2026-12-21'},
  {name:'祖波餅乾',rank:'SP',st:'ok',skill:'泡泡淋浴',img:'img/zubo.jpg',
   parts:[{label:'本體',cd:3.25,haste:56,gap:null,act:1.133,res:'加速 187 就夠'}],
   notes:[
@@ -202,7 +206,11 @@ const res=p=>p.res||((p.act!=null||p.gap)?'加速 '+fx(cap(p),1)+' 就夠':'');
 const every=p=>(p.cd!=null&&p.haste!=null)?Math.max(p.cd*100/(100+p.haste),p.act||0):null;
 const short=c=>{
  if(c.st==='wait')return null;
- return c.parts.map(p=>(c.parts.length>1?esc(p.label)+'：':'')+esc(res(p))).join('<br>');
+ return esc(res(c.parts[0]));
+};
+const pills=c=>{
+ if(c.st!=='ok'||c.parts.length<2)return `<div class="pill${c.st==='ok'?'':' none'}">${short(c)||stTxt[c.st]}</div>`;
+ return '<div class="pills">'+c.parts.map(p=>`<div class="pill multi"><small>${esc(p.tag||p.label)}</small>${esc(res(p))}</div>`).join('')+'</div>';
 };
 const pic=c=>`<div class="pic ${c.rank}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.name[0])}<span class="tag ${c.rank}">${c.rank}</span></div>`;
 
@@ -218,7 +226,7 @@ function draw(){
   const g=hit.filter(x=>x.c.rank===r).sort((a,b)=>order[a.c.st]-order[b.c.st]);
   if(!g.length)return '';
   return `<h2><span class="${r}">${r}</span><small>${g.length} 隻</small></h2><div class="grid">`+
-   g.map(({c,i})=>{const s=short(c);return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div><div class="pill${c.st==='ok'?'':' none'}">${s||stTxt[c.st]}</div><div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
+   g.map(({c,i})=>{return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div>${pills(c)}<div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
  }).join('');
  list.innerHTML=html||'<p class="empty">找不到符合的餅乾。</p>';
 }
