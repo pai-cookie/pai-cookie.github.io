@@ -23,8 +23,7 @@ h1{font-size:clamp(18px,6.4vw,40px);line-height:1.15;margin:8px 0 18px;font-weig
 .formula div{margin:2px 0}
 .count{font-size:17px}.count .ok{color:var(--ok)}.count .redo{color:var(--redo)}
 .small{color:var(--soft);font-size:14px}
-#q{width:100%;font:inherit;font-size:16px;padding:14px 18px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 10px}
-#q:focus{outline:3px solid var(--btn);outline-offset:2px}
+.only{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin:6px 0 10px;font-size:15px;line-height:1.7}.only b{font-size:17px}.only .line{display:block;margin-top:12px;padding:14px 18px;border-radius:14px;background:#04803a;color:#fff;font-size:17px;font-weight:700;text-align:center;text-decoration:none}.only .line:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
 h2{font-size:28px;margin:30px 0 12px;font-weight:900;display:flex;align-items:baseline;gap:10px}
 h2 small{font-size:18px;color:var(--soft);font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -95,8 +94,7 @@ footer{margin-top:40px;color:var(--soft);font-size:14px;text-align:center}
 <p class="small">點卡片看詳細數字。</p>
 </section>
 
-<label class="small" for="q">搜尋</label>
-<input id="q" type="search" placeholder="輸入餅乾名字或階級…" autocomplete="off">
+<div class="only"><b>📌 目前只收錄下面這些餅乾</b><br>暫時沒有打算再新增其他餅乾。想建議新增哪一隻，歡迎進 LINE 社群跟我說。<a class="line" href="https://line.me/ti/g2/7-YMOBPdluWYmkHSCfd9Z6VjjWK4gfpTVxFvEg" target="_blank" rel="noopener">加入 LINE 社群</a></div>
 
 <div id="list"></div>
 </main>
@@ -237,21 +235,20 @@ const pills=c=>{
 };
 const pic=c=>`<div class="pic ${c.rank}">${c.img?`<img src="${esc(c.img)}" alt="">`:esc(c.name[0])}<span class="tag ${c.rank}">${c.rank}</span></div>`;
 
-const list=document.getElementById('list'),q=document.getElementById('q'),mask=document.getElementById('mask'),box=document.getElementById('box');
+const list=document.getElementById('list'),mask=document.getElementById('mask'),box=document.getElementById('box');
 
 const n={ok:0,wait:0,redo:0};data.forEach(c=>n[c.st]++);
 document.getElementById('count').innerHTML=`目前收錄 <b>${data.length}</b> 隻：<span class="ok"><b>已測好 ${n.ok} 隻</b></span>、<span class="redo"><b>要再測 ${n.redo} 隻</b></span>、<b>還沒測 ${n.wait} 隻</b>。`;
 
 function draw(){
- const k=q.value.trim().toLowerCase();
- const hit=data.map((c,i)=>({c,i})).filter(({c})=>!k||(c.name+c.rank+c.skill).toLowerCase().includes(k));
+ const hit=data.map((c,i)=>({c,i}));
  const html=ranks.map(r=>{
   const g=hit.filter(x=>x.c.rank===r).sort((a,b)=>order[a.c.st]-order[b.c.st]);
   if(!g.length)return '';
   return `<h2><span class="${r}">${r}</span><small>${g.length} 隻</small></h2><div class="grid">`+
    g.map(({c,i})=>{return `<button class="cookie" data-i="${i}">${pic(c)}<div class="name">${esc(c.name)}</div>${pills(c)}<div class="st ${c.st}">${stTxt[c.st]}${c.sample?'（範例）':''}</div></button>`}).join('')+'</div>';
  }).join('');
- list.innerHTML=html||'<p class="empty">找不到符合的餅乾。</p>';
+ list.innerHTML=html;
 }
 
 function open(i){
@@ -285,7 +282,6 @@ list.addEventListener('click',e=>{const b=e.target.closest('.cookie');if(b)open(
 box.addEventListener('click',e=>{if(e.target.closest('[data-close]'))shut()});
 mask.addEventListener('click',e=>{if(e.target===mask)shut()});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-q.addEventListener('input',draw);
 addEventListener('claude:export',e=>e.detail.setRows('#list',data.map(c=>({餅乾:c.name,階級:c.rank,狀態:stTxt[c.st],結果:c.st==='ok'?c.parts.map(p=>p.label+' 加速 '+fx(cap(p))+' 就夠').join('；'):''}))));
 draw();
 }
